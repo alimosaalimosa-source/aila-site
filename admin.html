@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f4c5c">
+<title>لوحة الإدارة - متابعة الحسابات</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>لوحة الإدارة</h1>
+  <span class="who"><a class="ghost" href="./">صفحة العرض</a> <button type="button" class="ghost" id="logout" hidden>خروج</button></span>
+</div>
+<nav class="wrap tabs" id="nav" aria-label="أقسام الإدارة" hidden>
+  <a href="#entry">إدخال يوم</a><a href="#days">الأيام المسجلة</a><a href="#import">استيراد</a><a href="#settings">الإعدادات</a><a href="#audit">سجل التغييرات</a>
+</nav></header>
+<main class="wrap">
+  <div id="notice" class="notice" role="status" hidden></div>
+  <section id="login" class="narrow" hidden>
+    <form class="card form" id="loginForm">
+      <h2>تسجيل الدخول</h2>
+      <label>اسم المستخدم<input name="username" autocomplete="username" required></label>
+      <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
+      <label class="check"><input type="checkbox" name="remember"> تذكرني 30 يوماً على هذا الجهاز</label>
+      <button class="btn">دخول</button><p class="msg" role="alert"></p>
+    </form>
+  </section>
+  <section id="entry" class="narrow" hidden>
+    <form class="card form" id="entryForm" novalidate>
+      <h2 id="entryTitle">إدخال بيانات يوم جديد</h2>
+      <div id="photoBox" hidden>
+        <input type="file" id="photo" accept="image/*" hidden><button type="button" class="btn light" id="photoBtn">تعبئة من صورة</button>
+        <p class="muted" id="photoMsg" role="status"></p>
+        <div id="photoOut" hidden><label id="photoDayBox">اليوم المطلوب من الصورة<select id="photoDay"></select></label><a id="photoLink" target="_blank" title="فتح الصورة بالحجم الكامل"><img id="photoImg" alt="الصورة التي قُرئت منها الأرقام"></a></div>
+      </div>
+      <label>التاريخ <span class="muted" id="weekday"></span><input type="date" name="date" required></label>
+      <div class="notice warn" id="dup" hidden>هذا اليوم مسجل من قبل. <button type="button" class="link" id="dupOpen">فتحه للتعديل</button></div>
+      <div class="money" id="moneyFields"></div>
+      <dl class="preview"><div><dt>صافي الحركة النقدية</dt><dd id="pvNet">0</dd></div><div><dt>الرصيد النقدي نهاية اليوم</dt><dd id="pvClose">0</dd></div></dl>
+      <fieldset id="walletSet"><legend>المحفظة الإلكترونية (مستقلة عن النقدية)</legend><p class="muted" id="walletOff" hidden></p>
+        <div class="money" id="walletFields"></div>
+        <dl class="preview" id="walletPv"><div><dt>صافي حركة المحفظة</dt><dd id="pvWNet">0</dd></div><div><dt>رصيد المحفظة نهاية اليوم</dt><dd id="pvWClose">0</dd></div></dl></fieldset>
+      <label>ملاحظات (اختياري)<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+      <div class="notice warn" id="photoCheck" hidden></div>
+      <div class="actions"><button class="btn">حفظ البيانات</button><button type="button" class="btn light" id="cancelEdit" hidden>إلغاء التعديل</button></div>
+      <p class="msg" role="alert"></p>
+    </form>
+  </section>
+  <section id="days" hidden><div class="card">
+    <h2>الأيام المسجلة</h2>
+    <div class="filters"><label>من<input type="date" id="dFrom"></label><label>إلى<input type="date" id="dTo"></label></div>
+    <p class="msg" id="daysMsg" role="alert"></p>
+    <div class="scroll"><table id="daysTable"></table></div></div>
+  </section>
+  <section id="import" hidden>
+    <div class="card" id="importLive" hidden><h2>النظام يعمل فعلياً</h2><p id="recon"></p>
+      <p>لإضافة أيام أقدم من المسجلة (مثل 1–7 ديسمبر)، ارجع لوضع التجهيز. الأيام الحالية تبقى كما هي، ويتوقف إدخال أيام جديدة حتى تعتمد المطابقة.</p>
+      <button type="button" class="btn light" id="reopen">الرجوع لوضع التجهيز</button><p class="msg" role="alert"></p></div>
+    <div id="importSetup" hidden>
+      <form class="card form" id="importForm">
+        <h2>استيراد البيانات السابقة ومطابقة الرصيد</h2>
+        <p class="muted">ترتيب الأعمدة: التاريخ (يوم/شهر/سنة)، المبيعات، المشتريات، المصروفات، دائن، مدين، الرصيد المكتوب (اختياري)، ملاحظات (اختياري). اكتب 0 في الخانة التي لا توجد بها حركة؛ الخانة الفارغة تُعامل كقيمة ناقصة.</p>
+        <label>ملف Excel<input type="file" id="impFile" accept=".xlsx"></label>
+        <label>أو الصق الصفوف من Excel هنا<textarea name="text" rows="6" dir="ltr"></textarea></label>
+        <div class="two"><label>الرصيد الابتدائي (قبل أول يوم)<input name="openingBalance" inputmode="decimal" dir="ltr"></label>
+        <label>الرصيد بعد آخر يوم في الملف<input name="pdfBalance" inputmode="decimal" dir="ltr"></label></div>
+        <div class="actions"><button class="btn">فحص ومطابقة</button></div><p class="msg" role="alert"></p>
+      </form>
+      <div class="card" id="impReport" hidden></div>
+      <form class="card form" id="freshForm" hidden>
+        <h2>أو البدء بدون بيانات سابقة</h2>
+        <div class="two"><label>الرصيد الابتدائي<input name="openingBalance" inputmode="decimal" dir="ltr" required></label><label>تاريخ بداية التشغيل<input type="date" name="startDate" required></label></div>
+        <button class="btn light">بدء التشغيل</button><p class="msg" role="alert"></p>
+      </form>
+    </div>
+  </section>
+  <section id="settings" class="narrow" hidden>
+    <form class="card form" id="settingsForm"><h2>الإعدادات</h2>
+      <label>اسم المشروع<input name="projectName" maxlength="80" required></label>
+      <label>الرصيد النقدي الابتدائي<input name="openingBalance" inputmode="decimal" dir="ltr" required></label>
+      <label>تاريخ بداية التشغيل<input type="date" name="startDate" required></label>
+      <fieldset><legend>المحفظة الإلكترونية</legend>
+        <label>الرصيد الافتتاحي للمحفظة<input name="walletOpening" inputmode="decimal" dir="ltr" placeholder="فارغ = غير مفعّلة"></label><br>
+        <label>أول يوم تُحسب منه حركة المحفظة (الرصيد الافتتاحي هو رصيدها قبل هذا اليوم)<input type="date" name="walletStart"></label></fieldset>
+      <button class="btn">حفظ الإعدادات</button><p class="msg" role="alert"></p></form>
+    <form class="card form" id="pwForm"><h2>تغيير كلمة المرور</h2>
+      <label>كلمة المرور الحالية<input name="current" type="password" autocomplete="current-password" required></label>
+      <label>كلمة المرور الجديدة (8 أحرف على الأقل)<input name="next" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>تأكيد الجديدة<input name="again" type="password" autocomplete="new-password" required></label>
+      <button class="btn">تغيير</button><p class="msg" role="alert"></p></form>
+    <div class="card form"><h2>نسخة احتياطية</h2><p class="muted">ملف Excel فيه الإعدادات وكل الأيام بالملاحظات وسجل التغييرات.</p><button type="button" class="btn light" id="backup">تحميل نسخة احتياطية</button><p class="msg" role="alert"></p></div>
+  </section>
+  <section id="audit" hidden><div class="card"><h2>سجل التغييرات</h2><p class="muted" id="auditNote"></p><div class="scroll"><table id="auditTable"></table></div></div></section>
+</main>
+<dialog id="confirm"><h2 id="cfTitle"></h2><div id="cfBody"></div><div class="actions"><button type="button" class="btn danger" id="cfYes"></button><button type="button" class="btn light" id="cfNo">إلغاء</button></div></dialog>
+<script src="config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/report.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
